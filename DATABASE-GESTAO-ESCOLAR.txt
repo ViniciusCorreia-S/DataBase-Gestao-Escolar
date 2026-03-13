@@ -1,0 +1,137 @@
+-- CRIANDO BANCO DE DADOS
+CREATE DATABASE gestao_escolar;
+
+-- USANDO BANCO DE DADOS
+USE gestao_escolar;
+
+-- CRIANDO TABELAS
+CREATE TABLE Aluno (
+    id_aluno INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    idade INT NOT NULL,
+    cpf VARCHAR(14) UNIQUE NOT NULL
+);
+
+CREATE TABLE Notas (
+	id_aluno INT PRIMARY KEY,
+	nota1 DECIMAL(5,2),
+	nota2 DECIMAL(5,2),
+	nota3 DECIMAL(5,2),
+	FOREIGN KEY (id_aluno) REFERENCES Aluno(id_aluno)
+);
+
+CREATE TABLE Professor (
+    id_professor INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    idade INT NOT NULL CHECK(idade>=18),
+    cpf VARCHAR(14) UNIQUE NOT NULL
+);
+
+CREATE TABLE Salario (
+	id_professor INT PRIMARY KEY,
+	salario DECIMAL(10, 2) NOT NULL,
+    data_atualizacao TIMESTAMP,
+	FOREIGN KEY (id_professor) REFERENCES Professor(id_professor)
+);
+
+CREATE TABLE Turma (
+    id_turma INT AUTO_INCREMENT PRIMARY KEY,
+    nome_turma VARCHAR(10) NOT NULL UNIQUE,
+    id_professor INT,
+    FOREIGN KEY (id_professor) REFERENCES Professor(id_professor)
+);
+
+CREATE TABLE Matricula (
+    id_matricula INT AUTO_INCREMENT PRIMARY KEY,
+    id_aluno INT,
+    id_turma INT,
+    data_matricula DATE,
+    
+    FOREIGN KEY (id_aluno) REFERENCES Aluno(id_aluno),
+    FOREIGN KEY (id_turma) REFERENCES Turma(id_turma)
+);
+
+
+-- INSERINDO DADOS NAS TABELAS
+INSERT INTO Aluno (nome, idade, cpf)
+VALUES
+('João Silva', 16, '123.456.789-00'),
+('Maria Souza', 15, '987.654.321-00');
+
+INSERT INTO Notas (id, nota1, nota2, nota3)
+VALUES
+('1', '6', '5', '8'),
+('2', '3', '6', '5');
+
+INSERT INTO Professor (nome, idade, cpf)
+VALUES
+('Carlos Mendes', 40, '111.222.333-44'),
+('Ana Lima', 35, '555.666.777-88');
+
+INSERT INTO Salario (id, salario, data_atualizacao)
+VALUES
+('1', '5000', '2026-02-02-14:30:00'),
+('2','5000', '2026-02-02-14:30:00');
+
+INSERT INTO Turma (nome_turma, id_professor)
+VALUES
+('AB12', 1),
+('BC23', 2);
+
+INSERT INTO Matricula (id_aluno, id_turma, data_matricula)
+VALUES
+(1,1,'2026-03-01'),
+(2,1,'2026-03-01');
+
+
+-- VISUALIZANDO DADOS
+SELECT * FROM Aluno
+WHERE idade > 15;
+
+SELECT * FROM Aluno
+ORDER BY nome;
+
+SELECT nome, id_aluno FROM Aluno;
+
+SELECT COUNT(*) AS total_alunos
+FROM Aluno;
+
+SELECT notas.nota1 AS UniI, notas.nota2 AS UniII,
+notas.nota3 AS UniIII
+FROM notas
+ORDER BY UniI, UniII, UniIII DESC;
+
+SELECT * FROM Salario;
+
+
+-- MODIFICANDO DADOS
+UPDATE Aluno
+SET idade = 17
+WHERE id_aluno = 1;
+
+UPDATE Matricula
+SET id_matricula = '2', id_turma = '2', data_matricula = '2026-02-03'
+WHERE id_aluno = 2;
+
+UPDATE Salario 
+SET salario = 4500, data_atualizacao = '2026-02-25-15:45:00'
+WHERE id IN ('1');
+
+
+-- EDITANDO DADOS COM JOIN
+SELECT Aluno.nome AS aluno, Turma.nome_turma AS turma
+FROM Matricula
+JOIN Aluno ON Matricula.id_aluno = Aluno.id_aluno
+JOIN Turma ON Matricula.id_turma = Turma.id_turma;
+
+-- DELETANDO DADOS
+DELETE FROM Matricula
+WHERE id_matricula IN ('2');
+
+
+-- UTILIZANDO VIEW
+CREATE VIEW vw_alunos_turma AS
+SELECT Aluno.nome AS aluno, Turma.nome_turma
+FROM Matricula
+JOIN Aluno ON Matricula.id_aluno = Aluno.id_aluno
+JOIN Turma ON Matricula.id_turma = Turma.id_turma;
